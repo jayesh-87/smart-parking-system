@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Smart Visitor System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-[#18181a] text-white flex items-center justify-center min-h-screen p-4">
+
+<div class="bg-[#2a2a2c] p-8 md:p-12 rounded-2xl shadow-xl w-full max-w-sm"
+     data-motion-initial="{'opacity': 0, 'y': 20}"
+     data-motion-animate="{'opacity': 1, 'y': 0}"
+     data-motion-transition="{'duration': 0.5, 'ease': 'easeOut'}"
+>
+    <div class="text-center mb-6">
+        <svg class="w-16 h-16 mx-auto mb-4 text-[#4ade80]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+        <h2 class="text-3xl font-bold">Login</h2>
+        <p class="text-sm text-gray-400 mt-1">Access your Smart Visitor System account</p>
+    </div>
+
+    <!-- The original <select> element is commented out and replaced with a modern-looking toggle -->
+    <!-- <div class="mb-3">
+        <label for="role" class="form-label">Login as</label>
+        <select id="role" class="form-select">
+            <option value="resident">Resident</option>
+            <option value="guard">Guard</option>
+        </select>
+    </div> -->
+
+    <!-- Role Selector -->
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-400 mb-2">Login as</label>
+        <div id="role-toggle" class="relative flex items-center bg-[#1a1a1a] rounded-xl p-1">
+            <button
+                id="resident-btn"
+                class="flex-1 py-2 text-sm font-semibold rounded-lg transition-colors duration-300 z-10 text-white"
+                data-role="resident"
+            >
+                Resident
+            </button>
+            <button
+                id="guard-btn"
+                class="flex-1 py-2 text-sm font-semibold rounded-lg transition-colors duration-300 z-10 text-gray-400"
+                data-role="guard"
+            >
+                Guard
+            </button>
+            <div id="toggle-bg" class="absolute h-10 top-0 left-0 bg-[#4ade80] rounded-xl transition-transform duration-300 ease-in-out"></div>
+            <input type="hidden" id="role" value="resident">
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label for="email" class="block text-sm font-medium text-gray-400 mb-2">Email</label>
+        <input type="email" id="email" class="w-full px-4 py-3 rounded-xl bg-[#1a1a1a] border border-[#333333] focus:outline-none focus:ring-2 focus:ring-[#4ade80] transition-colors" placeholder="Enter email">
+    </div>
+
+    <div class="mb-6">
+        <label for="password" class="block text-sm font-medium text-gray-400 mb-2">Password</label>
+        <input type="password" id="password" class="w-full px-4 py-3 rounded-xl bg-[#1a1a1a] border border-[#333333] focus:outline-none focus:ring-2 focus:ring-[#4ade80] transition-colors" placeholder="Enter password">
+    </div>
+
+    <button
+        id="loginBtn"
+        class="w-full py-3 rounded-xl text-black font-bold bg-[#4ade80] hover:bg-[#3dbd6a] transition-all duration-300 transform hover:scale-105"
+        data-motion-hover="{'scale': 1.05}"
+        data-motion-tap="{'scale': 0.95}"
+    >
+        Login
+    </button>
+
+    <div id="loginMessage" class="mt-4 text-center text-sm font-medium"></div>
+
+    <p class="text-center text-sm mt-4 text-gray-400">
+        Don’t have an account? <a href="register.html" class="text-[#4ade80] hover:underline transition-colors duration-200">Register here</a>
+    </p>
+</div>
+
+<!-- Framer Motion Emulation Script -->
+<script>
+    // This script emulates Framer Motion's functionality for simple animations.
+    window.addEventListener('load', () => {
+        const motionElements = document.querySelectorAll('[data-motion-initial]');
+
+        // Card animation on load
+        motionElements.forEach(el => {
+            const initial = JSON.parse(el.dataset.motionInitial.replace(/'/g, '"'));
+            const animate = JSON.parse(el.dataset.motionAnimate.replace(/'/g, '"'));
+            const transition = JSON.parse(el.dataset.motionTransition.replace(/'/g, '"'));
+
+            Object.assign(el.style, {
+                transition: `all ${transition.duration}s ${transition.ease}`,
+                ...initial
+            });
+
+            setTimeout(() => {
+                Object.assign(el.style, animate);
+            }, 100);
+        });
+
+        // Button hover/tap animations
+        const button = document.getElementById('loginBtn');
+        const hoverProps = JSON.parse(button.dataset.motionHover.replace(/'/g, '"'));
+        const tapProps = JSON.parse(button.dataset.motionTap.replace(/'/g, '"'));
+
+        button.addEventListener('mouseenter', () => Object.assign(button.style, hoverProps));
+        button.addEventListener('mouseleave', () => Object.assign(button.style, { transform: 'scale(1)' }));
+        button.addEventListener('mousedown', () => Object.assign(button.style, tapProps));
+        button.addEventListener('mouseup', () => Object.assign(button.style, { transform: 'scale(1.05)' }));
+    });
+</script>
+
+<!-- Original Functionality Script -->
+<script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    // Role toggle functionality
+    const residentBtn = document.getElementById('resident-btn');
+    const guardBtn = document.getElementById('guard-btn');
+    const roleInput = document.getElementById('role');
+    const toggleBg = document.getElementById('toggle-bg');
+
+    function updateToggle(role) {
+        if (role === 'resident') {
+            residentBtn.classList.remove('text-gray-400');
+            residentBtn.classList.add('text-white');
+            guardBtn.classList.remove('text-white');
+            guardBtn.classList.add('text-gray-400');
+            toggleBg.style.transform = 'translateX(0)';
+        } else {
+            guardBtn.classList.remove('text-gray-400');
+            guardBtn.classList.add('text-white');
+            residentBtn.classList.remove('text-white');
+            residentBtn.classList.add('text-gray-400');
+            toggleBg.style.transform = 'translateX(100%)';
+        }
+        roleInput.value = role;
+    }
+
+    updateToggle('resident');
+    residentBtn.addEventListener('click', () => updateToggle('resident'));
+    guardBtn.addEventListener('click', () => updateToggle('guard'));
+
+    // Existing login logic
+    document.getElementById("loginBtn").addEventListener("click", () => {
+        const role = document.getElementById("role").value;
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!email || !password) {
+            document.getElementById("loginMessage").innerHTML =
+                `<span class="text-red-500">Please fill all fields!</span>`;
+            return;
+        }
+
+        let endpoint;
+        if (role === "resident") {
+            endpoint = `${API_URL}/residents/residents/login`;
+        } else {
+            endpoint = `${API_URL}/guards/guards/login`;
+        }
+
+        fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Invalid login");
+            return res.json();
+        })
+        .then(user => {
+            if (role === "resident") {
+                localStorage.setItem("resident_id", user.resident_id);
+                localStorage.setItem("resident_name", user.name);
+                document.getElementById("loginMessage").innerHTML =
+                    `<span class="text-green-500">Welcome ${user.name}! Redirecting...</span>`;
+                setTimeout(() => { window.location.href = "index.html"; }, 1200);
+            } else {
+                localStorage.setItem("guard_id", user.guard_id);
+                localStorage.setItem("guard_name", user.name);
+                document.getElementById("loginMessage").innerHTML =
+                    `<span class="text-green-500">Welcome Guard ${user.name}! Redirecting...</span>`;
+                setTimeout(() => { window.location.href = "guard.html"; }, 1200);
+            }
+        })
+        .catch(err => {
+            document.getElementById("loginMessage").innerHTML =
+                `<span class="text-red-500">${err}</span>`;
+        });
+    });
+</script>
+
+</body>
+</html>

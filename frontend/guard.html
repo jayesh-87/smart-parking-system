@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="UTF-8">
+    <title>Guard Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 0.5s ease-in-out;
+        }
+        .dark body {
+            background-image: url('dark_theme.png');
+            color: #e0e0e0;
+        }
+        body {
+            background-image: url('white.png');
+            color: #1f2937;
+        }
+        .card, .modal-content {
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .dark .card, .dark .modal-content {
+            background-color: rgba(28, 28, 28, 0.7);
+        }
+        .card, .modal-content {
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+        .dark .filter-btn { background-color: #4b5563; border-radius: 9999px; }
+        .dark .filter-btn.active { background-color: #4ade80; color: #121212; }
+        .filter-btn { background-color: #e5e7eb; border-radius: 9999px; }
+        .filter-btn.active { background-color: #34d399; color: #fff; }
+        .modal { background-color: rgba(0,0,0,0.5); }
+        #video { width: 100%; height: auto; border-radius: 0.75rem; aspect-ratio: 16/9; }
+    </style>
+</head>
+<body>
+
+<div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col items-end space-y-2"></div>
+
+<div class="container mx-auto p-4 md:p-8 min-h-screen flex flex-col items-center">
+
+    <div class="w-full max-w-4xl flex justify-between items-center mb-8">
+        <h3 class="text-2xl font-bold text-green-500 dark:text-green-400">Guard Dashboard</h3>
+        <div class="flex items-center gap-4">
+            <button id="theme-toggle" class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700">
+                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 5.05A1 1 0 003.636 6.464l.707.707a1 1 0 001.414-1.414l-.707-.707zM3 11a1 1 0 100-2H2a1 1 0 100 2h1zM6.464 16.364l-.707.707a1 1 0 001.414 1.414l.707-.707a1 1 0 00-1.414-1.414z"></path></svg>
+            </button>
+            <button onclick="logout()" class="px-6 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-white rounded-full">Logout</button>
+        </div>
+    </div>
+
+    <!-- Parking Heatmap Section -->
+    <div class="card p-6 w-full max-w-4xl mb-8">
+        <h4 class="text-xl font-semibold mb-4">Parking Status Overview</h4>
+        <div id="parkingHeatmap" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-3 text-center">
+            <!-- Parking spots will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <!-- QR Scanner Section -->
+    <div class="card p-6 w-full max-w-4xl mb-8">
+        <h4 class="text-xl font-semibold mb-4">Scan QR Code</h4>
+        <video id="video" autoplay></video>
+        <p id="scanMessage" class="mt-4 text-sm text-green-500 dark:text-green-400 font-medium text-center"></p>
+    </div>
+
+    <!-- Entries List Section -->
+    <div class="card p-6 w-full max-w-4xl mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h4 class="text-xl font-semibold">Entries</h4>
+            <!-- MODIFIED: Added 'Residents' filter button -->
+            <div id="entriesFilter" class="flex space-x-2">
+                 <button class="filter-btn px-4 py-2 text-sm" data-filter="all" onclick="filterEntries('all')">All</button>
+                 <button class="filter-btn px-4 py-2 text-sm" data-filter="visitor" onclick="filterEntries('visitor')">Visitors</button>
+                 <button class="filter-btn px-4 py-2 text-sm" data-filter="delivery" onclick="filterEntries('delivery')">Deliveries</button>
+                 <button class="filter-btn px-4 py-2 text-sm" data-filter="resident" onclick="filterEntries('resident')">Residents</button>
+            </div>
+        </div>
+        <div id="entriesList" class="space-y-3"></div>
+        <div id="entriesToggle" class="mt-4 text-center"></div>
+    </div>
+</div>
+
+
+<script>
+const API_URL = "http://127.0.0.1:8000";
+let video = document.getElementById("video");
+let scanning = false;
+let entries = [];
+let currentEntriesFilter = "all";
+
+const initialItemsToShow = 5;
+let isShowingAllEntries = false;
+
+// ---------------- Helpers ----------------
+function getStatusColor(status) {
+    const colors = {
+        'pending': 'bg-yellow-500 text-white',
+        'approved': 'bg-blue-500 text-white',
+        'checked_in': 'bg-green-500 text-white',
+        'completed': 'bg-purple-500 text-white',
+        'delivered': 'bg-indigo-500 text-white',
+        'occupied': 'bg-red-500 text-white'
+    };
+    return colors[status] || 'bg-gray-500 text-white';
+}
+
+function toggleEntryDetails(headerElement) {
+    const detailsElement = headerElement.nextElementSibling;
+    const arrowIcon = headerElement.querySelector('svg');
+    if (detailsElement) {
+        detailsElement.classList.toggle('hidden');
+        arrowIcon.classList.toggle('rotate-180');
+    }
+}
+
+function toggleShowAllEntries() {
+    isShowingAllEntries = !isShowingAllEntries;
+    displayEntries();
+}
+
+// ---------------- Toast ----------------
+function showToast(message, type="success"){
+    const toastContainer = document.getElementById("toastContainer");
+    const toastEl = document.createElement("div");
+    toastEl.className = `p-3 rounded-lg text-white shadow-lg flex justify-between items-center ${type==='success'?'bg-green-600':'bg-red-600'}`;
+    toastEl.innerHTML = `<div class="text-sm">${message}</div><button onclick="this.parentElement.remove()" class="text-sm font-bold opacity-75 hover:opacity-100">&times;</button>`;
+    toastContainer.prepend(toastEl);
+    setTimeout(()=>toastEl.remove(),3000);
+}
+
+// ---------------- Logout ----------------
+function logout(){ localStorage.clear(); window.location.href="login.html"; }
+
+// ---------------- Data Loading & Display ----------------
+async function loadParkingHeatmap() {
+    try {
+        const res = await fetch(`${API_URL}/guards/guards/spots`);
+        if (!res.ok) return;
+        const spots = await res.json();
+        const heatmapContainer = document.getElementById("parkingHeatmap");
+        heatmapContainer.innerHTML = "";
+        spots.forEach(spot => {
+            const colorClass = spot.is_available ? 'bg-green-600' : 'bg-red-600';
+            heatmapContainer.innerHTML += `<div class="p-3 rounded-lg text-white font-semibold ${colorClass}">${spot.spot_number}</div>`;
+        });
+    } catch(e) { console.error("Could not load heatmap."); }
+}
+
+// MODIFIED: This function now fetches visitors/deliveries AND resident parking data
+async function loadEntries(){
+    try{
+        const [entriesRes, parkingRes] = await Promise.all([
+            fetch(`${API_URL}/guards/guards/entries`),
+            fetch(`${API_URL}/parking/parking/`)
+        ]);
+
+        const visitorAndDeliveryEntries = await entriesRes.json();
+        const parkingRequests = await parkingRes.json();
+        
+        // Filter parking requests to find only those made by residents for themselves
+        const residentParkingEntries = parkingRequests
+            .filter(p => p.parking_resident_id && (p.status === 'occupied' || p.status === 'completed'))
+            .map(p => ({
+                type: 'resident',
+                id: p.request_id,
+                name: p.guest_name, // This holds the resident's name
+                status: p.status,
+                check_in_time: p.created_at, // Use created_at as check-in for residents
+                check_out_time: p.status === 'completed' ? 'N/A' : null, // Simplification
+                parking_spot: p.assigned_spot ? p.assigned_spot.spot_number : 'N/A',
+                vehicle_number: p.vehicle_number
+            }));
+
+        entries = [...visitorAndDeliveryEntries, ...residentParkingEntries];
+        displayEntries();
+    } catch(e){
+        console.error("Failed to load entries:", e);
+        showToast("Failed to load entries","danger");
+    }
+}
+
+function displayEntries() {
+    const container = document.getElementById("entriesList");
+    const toggleContainer = document.getElementById("entriesToggle");
+    container.innerHTML = "";
+    toggleContainer.innerHTML = "";
+
+    const filtered = entries.filter(e => currentEntriesFilter === 'all' || e.type === currentEntriesFilter);
+    filtered.sort((a, b) => (b.id) - (a.id));
+
+    const toShow = isShowingAllEntries ? filtered : filtered.slice(0, initialItemsToShow);
+
+    if (toShow.length === 0) {
+        container.innerHTML = "<p class='text-center text-gray-500 dark:text-gray-400'>No entries found for this filter.</p>";
+        return;
+    }
+
+    toShow.forEach(e => {
+        const card = document.createElement("div");
+        card.className = "bg-gray-50 dark:bg-[#2a2a2a] rounded-lg overflow-hidden";
+
+        // MODIFIED: Separate card structure for residents vs. visitors/deliveries
+        if (e.type === 'resident') {
+            card.innerHTML = `
+                <div class="p-4">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <strong class="text-green-600 dark:text-green-400">${e.name}</strong>
+                            <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">(RESIDENT #${e.id})</span>
+                        </div>
+                        <span class="px-2 py-1 text-xs rounded-full ${getStatusColor(e.status)}">${e.status}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 mt-2 text-sm">
+                        <div><strong class="block">Vehicle:</strong> ${e.vehicle_number || "-"}</div>
+                        <div><strong class="block">Parking Spot:</strong> ${e.parking_spot || "-"}</div>
+                    </div>
+                </div>`;
+        } else {
+            card.innerHTML = `
+                <div class="cursor-pointer p-4" onclick="toggleEntryDetails(this)">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <strong class="text-green-600 dark:text-green-400">${e.name}</strong>
+                            <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">(${e.type.toUpperCase()} #${e.id})</span>
+                        </div>
+                        <svg class="w-6 h-6 transform transition-transform text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+                <div class="details hidden border-t border-gray-200 dark:border-gray-700 p-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 text-sm">
+                        <div><strong class="block">Status:</strong> <span class="px-2 py-1 text-xs rounded-full ${getStatusColor(e.status)}">${e.status}</span></div>
+                        <div><strong class="block">Parking Spot:</strong> ${e.parking_spot || "-"}</div>
+                        <div><strong class="block">Check-in:</strong> ${e.check_in_time || "-"}</div>
+                        <div><strong class="block">Check-out:</strong> ${e.check_out_time || "-"}</div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600 flex justify-end space-x-2">
+                        <button class="px-4 py-1 bg-green-600 text-white rounded-full hover:bg-green-700" onclick="event.stopPropagation(); checkin('${e.type}',${e.id})">Check-In</button>
+                        <button class="px-4 py-1 bg-yellow-600 text-white rounded-full hover:bg-yellow-700" onclick="event.stopPropagation(); checkout('${e.type}',${e.id})">Check-Out</button>
+                    </div>
+                </div>`;
+        }
+        container.appendChild(card);
+    });
+
+    if (filtered.length > initialItemsToShow) {
+        const buttonText = isShowingAllEntries ? 'Show Less' : `Show More (${filtered.length - initialItemsToShow} more)`;
+        toggleContainer.innerHTML = `<button onclick="toggleShowAllEntries()" class="px-4 py-2 text-sm text-green-500 dark:text-green-400 rounded-full hover:bg-green-500/10">${buttonText}</button>`;
+    }
+}
+
+// ---------------- Filter Logic ----------------
+function filterEntries(filter) {
+    currentEntriesFilter = filter;
+    isShowingAllEntries = false;
+    document.querySelectorAll('#entriesFilter .filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    displayEntries();
+}
+
+// ---------------- Check-in / Check-out Logic ----------------
+async function checkin(type,id){
+    try{
+        const res = await fetch(`${API_URL}/guards/guards/checkin/${type}/${id}`, {method:"POST"});
+        const data = await res.json();
+        showToast(data.message || "Check-in successful");
+        loadData();
+    } catch(e){ showToast("Check-in failed","danger"); }
+}
+
+async function checkout(type,id){
+    try{
+        const res = await fetch(`${API_URL}/guards/guards/checkout/${type}/${id}`, {method:"POST"});
+        const data = await res.json();
+        showToast(data.message || "Check-out successful");
+        loadData();
+    } catch(e){ showToast("Check-out failed","danger"); }
+}
+
+// ---------------- QR Scanner ----------------
+let lastScannedCode = null;
+let scanCooldown = false;
+
+navigator.mediaDevices.getUserMedia({ video: { facingMode:"environment" }})
+.then(stream=>{
+    video.srcObject=stream;
+    video.setAttribute("playsinline",true);
+    scanning = true;
+    requestAnimationFrame(scanFrame);
+}).catch(e=>showToast("Camera access denied","danger"));
+
+function scanFrame(){
+    if(video.readyState===video.HAVE_ENOUGH_DATA && scanning && !scanCooldown){
+        const canvas=document.createElement("canvas");
+        canvas.width=video.videoWidth;
+        canvas.height=video.videoHeight;
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(video,0,0,canvas.width,canvas.height);
+        const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
+        const code=jsQR(imageData.data,canvas.width,canvas.height);
+        if(code && code.data !== lastScannedCode){
+            scanning = false;
+            lastScannedCode = code.data;
+            handleQRCode(code.data);
+        }
+    }
+    requestAnimationFrame(scanFrame);
+}
+
+async function handleQRCode(qr){
+    document.getElementById('scanMessage').innerText = `Scanned. Processing...`;
+    try{
+        const res = await fetch(`${API_URL}/guards/guards/qr_check/`, {
+            method:"POST",
+            headers:{ "Content-Type":"application/json"},
+            body: JSON.stringify({qr_code:qr})
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.detail || "QR Check failed");
+        showToast(data.message);
+        loadData();
+    }catch(e){
+        showToast(e.message,"danger");
+    }
+    scanCooldown = true;
+    setTimeout(()=> { 
+        scanCooldown = false; 
+        scanning = true; 
+        lastScannedCode = null;
+        document.getElementById('scanMessage').innerText = '';
+    }, 3000);
+}
+
+// ---------------- Init, Theme & Event Listeners ----------------
+async function loadData() {
+    await Promise.all([loadEntries(), loadParkingHeatmap()]);
+}
+
+const themeToggleBtn = document.getElementById('theme-toggle');
+const darkIcon = document.getElementById('theme-toggle-dark-icon');
+const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+function applyTheme(isDark) {
+    if (isDark) {
+        document.documentElement.classList.add('dark');
+        darkIcon.classList.remove('hidden');
+        lightIcon.classList.add('hidden');
+    } else {
+        document.documentElement.classList.remove('dark');
+        darkIcon.classList.add('hidden');
+        lightIcon.classList.remove('hidden');
+    }
+}
+
+if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    applyTheme(true);
+} else {
+    applyTheme(false);
+}
+
+themeToggleBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
+    applyTheme(isDark);
+});
+
+window.onload = () => {
+    loadData();
+    filterEntries('all');
+};
+
+setInterval(loadData, 15000);
+</script>
+
+</body>
+</html>
+

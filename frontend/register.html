@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Smart Visitor System</title>
+    
+    <!-- Google Font - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom CSS for fade-in and slide-up animation */
+        @keyframes fadeInSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-in {
+            animation: fadeInSlideUp 0.6s ease-out;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-black flex items-center justify-center min-h-screen p-4">
+
+    <!-- Registration Card -->
+    <div class="w-full max-w-md bg-gray-800 rounded-2xl shadow-2xl p-8 space-y-6 animate-in text-gray-200">
+        
+        <!-- User Icon -->
+        <div class="flex flex-col items-center justify-center">
+            <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10 text-white">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 19.5a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.631z" />
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold text-white text-center">Create Account</h2>
+            <p class="text-sm text-gray-400 mt-1 text-center">Join our visitor management system</p>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-400">Register as</label>
+            <div class="flex space-x-2">
+                <div id="role-resident" class="flex-1 text-center py-2 px-4 rounded-lg cursor-pointer transition-all duration-300 transform hover:scale-105 bg-green-600 text-white border-2 border-green-600 font-semibold" data-role="resident">
+                    Resident
+                </div>
+                <div id="role-guard" class="flex-1 text-center py-2 px-4 rounded-lg cursor-pointer transition-all duration-300 transform hover:scale-105 bg-gray-800 text-gray-400 border-2 border-gray-600 font-semibold" data-role="guard">
+                    Guard
+                </div>
+            </div>
+        </div>
+
+        <!-- Form fields -->
+        <div class="space-y-4">
+            
+            <!-- Name -->
+            <div class="space-y-1">
+                <label for="name" class="block text-sm font-medium text-gray-400">Full Name</label>
+                <input type="text" id="name" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 shadow-sm focus:border-green-500 focus:ring-green-500 transition duration-150 ease-in-out px-4 py-2 text-gray-200 placeholder-gray-500" placeholder="Enter your full name">
+            </div>
+
+            <!-- Resident Only -->
+            <div class="space-y-1 resident-field">
+                <label for="flatNo" class="block text-sm font-medium text-gray-400">Flat Number</label>
+                <input type="text" id="flatNo" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 shadow-sm focus:border-green-500 focus:ring-green-500 transition duration-150 ease-in-out px-4 py-2 text-gray-200 placeholder-gray-500" placeholder="Flat / Apartment No.">
+            </div>
+
+            <!-- Email -->
+            <div class="space-y-1">
+                <label for="email" class="block text-sm font-medium text-gray-400">Email</label>
+                <input type="email" id="email" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 shadow-sm focus:border-green-500 focus:ring-green-500 transition duration-150 ease-in-out px-4 py-2 text-gray-200 placeholder-gray-500" placeholder="Enter your email">
+            </div>
+
+            <!-- Phone -->
+            <div class="space-y-1">
+                <label for="phone" class="block text-sm font-medium text-gray-400">Phone</label>
+                <input type="text" id="phone" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 shadow-sm focus:border-green-500 focus:ring-green-500 transition duration-150 ease-in-out px-4 py-2 text-gray-200 placeholder-gray-500" placeholder="Enter your phone number">
+            </div>
+
+            <!-- Password -->
+            <div class="space-y-1">
+                <label for="password" class="block text-sm font-medium text-gray-400">Password</label>
+                <input type="password" id="password" class="mt-1 block w-full rounded-lg bg-gray-700 border border-gray-600 shadow-sm focus:border-green-500 focus:ring-green-500 transition duration-150 ease-in-out px-4 py-2 text-gray-200 placeholder-gray-500" placeholder="Create a password">
+            </div>
+
+            <button id="registerBtn" class="w-full bg-green-600 text-white rounded-lg py-3 font-semibold shadow-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-300 ease-in-out transform hover:scale-105">Register</button>
+
+            <div id="registerMessage" class="mt-3 text-center text-sm font-medium text-gray-400"></div>
+
+        </div>
+
+        <p class="text-center text-sm text-gray-400">
+            Already have an account? <a href="login.html" class="text-green-500 hover:text-green-700 font-semibold transition duration-150 ease-in-out">Login here</a>
+        </p>
+    </div>
+
+    <!-- Combined JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const API_URL = "http://127.0.0.1:8000";
+
+            // UI elements
+            const residentBtn = document.getElementById('role-resident');
+            const guardBtn = document.getElementById('role-guard');
+            const residentField = document.querySelector('.resident-field');
+            const registerBtn = document.getElementById('registerBtn');
+            const registerMessage = document.getElementById('registerMessage');
+
+            let selectedRole = 'resident';
+            
+            // Function to update the UI based on the selected role
+            function updateRoleUI(role) {
+                selectedRole = role;
+                if (role === 'resident') {
+                    residentBtn.classList.add('bg-green-600', 'text-white', 'border-green-600');
+                    residentBtn.classList.remove('bg-gray-800', 'text-gray-400', 'border-gray-600');
+                    
+                    guardBtn.classList.remove('bg-green-600', 'text-white', 'border-green-600');
+                    guardBtn.classList.add('bg-gray-800', 'text-gray-400', 'border-gray-600');
+                    
+                    residentField.classList.remove('hidden');
+                } else if (role === 'guard') {
+                    residentBtn.classList.remove('bg-green-600', 'text-white', 'border-green-600');
+                    residentBtn.classList.add('bg-gray-800', 'text-gray-400', 'border-gray-600');
+                    
+                    guardBtn.classList.add('bg-green-600', 'text-white', 'border-green-600');
+                    guardBtn.classList.remove('bg-gray-800', 'text-gray-400', 'border-gray-600');
+                    
+                    residentField.classList.add('hidden');
+                }
+            }
+
+            // Set initial state
+            updateRoleUI('resident');
+
+            // Add event listeners for role buttons
+            residentBtn.addEventListener('click', () => {
+                updateRoleUI('resident');
+            });
+            
+            guardBtn.addEventListener('click', () => {
+                updateRoleUI('guard');
+            });
+
+            // Handle registration
+            registerBtn.addEventListener("click", async () => {
+                const role = selectedRole;
+                const name = document.getElementById("name").value.trim();
+                const email = document.getElementById("email").value.trim();
+                const phone = document.getElementById("phone").value.trim();
+                const password = document.getElementById("password").value.trim();
+                const flatNo = (role === "resident") ? document.getElementById("flatNo").value.trim() : undefined;
+
+                // Validate input
+                if (!name || !email || !phone || !password || (role === "resident" && !flatNo)) {
+                    registerMessage.innerHTML = `<span class="text-red-500">Please fill all required fields!</span>`;
+                    return;
+                }
+
+                let data = {};
+                let endpoint = "";
+
+                if (role === "resident") {
+                    data = { name, flat_no: flatNo, email, phone, password };
+                    endpoint = `${API_URL}/residents/residents/`;
+                } else {
+                    data = { name, email, phone, password };
+                    endpoint = `${API_URL}/guards/guards/`;
+                }
+
+                try {
+                    const res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (!res.ok) {
+                        const errorText = await res.text();
+                        throw new Error(errorText || "Registration failed");
+                    }
+
+                    const user = await res.json();
+                    registerMessage.innerHTML = `<span class="text-green-500">${role.charAt(0).toUpperCase() + role.slice(1)} registered successfully! Redirecting to login...</span>`;
+                    
+                    setTimeout(() => { window.location.href = "login.html"; }, 1500);
+
+                } catch (err) {
+                    registerMessage.innerHTML = `<span class="text-red-500">Error: ${err.message}</span>`;
+                    console.error("Registration error:", err);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

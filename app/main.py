@@ -1,9 +1,11 @@
 # main.py
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from app.database import engine, SessionLocal
 from app import models
 from app.seed import seed_parking_spots
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
 from routers import residents, visitors, guards, deliveries, parking, alerts
 
 models.Base.metadata.create_all(bind=engine)
@@ -46,8 +48,11 @@ app.include_router(deliveries.router, prefix="/deliveries", tags=["Deliveries"])
 app.include_router(parking.router, prefix="/parking", tags=["Parking"])
 app.include_router(alerts.router, prefix="/alerts", tags=["Emergency Alerts"])
 
-
-
+app.mount(
+    "/",
+    StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True),
+    name="frontend",
+)
 
 
 # from fastapi import FastAPI

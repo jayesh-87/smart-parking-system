@@ -11,8 +11,7 @@ router = APIRouter(prefix="/parking", tags=["Parking"])
 
 @router.post("/guest", response_model=ParkingRequestOut)
 def add_guest_parking_request(request: ParkingRequestCreate, db: Session = Depends(get_db)):
-    # Note: Ensure you have a corresponding create_guest_parking_request in crud.py
-    db_request = crud.create_guest_parking_request(db, request)
+    db_request = crud.create_parking_request(db, request)
     if not db_request:
         raise HTTPException(status_code=400, detail="Failed to create parking request")
     return db_request
@@ -100,4 +99,3 @@ def resident_qr_check(qr_code: str = Body(..., embed=True), db: Session = Depend
         request.status = "occupied"
         db.commit()
         return {"action": "checkin", "message": f"{resident.name} checked in. Assigned to spot {spot.spot_number}."}
-

@@ -94,7 +94,7 @@
 
 
 <script>
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = window.location.origin;
 let video = document.getElementById("video");
 let scanning = false;
 let entries = [];
@@ -386,4 +386,3 @@ setInterval(loadData, 15000);
 
 </body>
 </html>
-
